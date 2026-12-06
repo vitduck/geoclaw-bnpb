@@ -99,6 +99,9 @@ c     get rid of old bouss storage
              deallocate(minfo%matrix_ia,minfo%matrix_ja,minfo%matrix_sa)
             else  ! CRS format
              deallocate(minfo%rowPtr, minfo%cols, minfo%vals)
+             if (allocated(minfo%cols24)) then
+               deallocate(minfo%cols24, minfo%vals24)
+             endif
             endif
             minfo%numBoussGrids = 0  ! reset for new counting
             minfo%numBoussCells = 0  ! reset for new counting

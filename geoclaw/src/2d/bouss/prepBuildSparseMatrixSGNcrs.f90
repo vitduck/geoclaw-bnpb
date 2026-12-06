@@ -18,6 +18,7 @@ subroutine prepBuildSparseMatrixSGNcrs(soln,rhs,nvar,naux,levelBouss,numBoussCel
     
     integer :: i,j,nng,levSt,nx,ny,mitot,mjtot,loc,locold,locaux,mptr
     integer :: numColsTot
+    integer :: r,s,d
 
     integer(kind=8) :: clock_start, clock_finish, clock_rate
     real(kind=8) :: cpu_start, cpu_finish
@@ -77,7 +78,7 @@ subroutine prepBuildSparseMatrixSGNcrs(soln,rhs,nvar,naux,levelBouss,numBoussCel
 !$OMP PARALLEL DO PRIVATE(mptr,nx,ny,mitot,mjtot,loc,locold,locaux),   &
 !$OMP             SHARED(levelBouss,numgrids,levSt,alloc,node,nghost,  &
 !$OMP                    numBoussCells,nvar,naux,minfo,listOfGrids,    &
-!$OMP                    soln,rhs),    &
+!$OMP                    soln,rhs,compressPar),    &
 !$OMP             SCHEDULE(dynamic,1),                                 &
 !$OMP             DEFAULT(none)
     nng_loop: do  nng = 1, numgrids(levelBouss)
@@ -92,9 +93,15 @@ subroutine prepBuildSparseMatrixSGNcrs(soln,rhs,nvar,naux,levelBouss,numBoussCel
         if (locold .eq. 0) locold = loc  ! finest level has no old time soln
         locaux = node(storeaux,mptr)  ! needed for iaddaux
 
+        if (compressPar) then
+        call buildSparseMatrixSGNcrs(alloc(loc),alloc(locold),         &
+                     alloc(locaux),soln,rhs,minfo%rowPtr,minfo%cols24, &
+                     minfo%vals24, numBoussCells,levelBouss,mptr,nx,ny,nvar,naux)
+        else
         call buildSparseMatrixSGNcrs(alloc(loc),alloc(locold),         &
                      alloc(locaux),soln,rhs,minfo%rowPtr,minfo%cols,   &
                      minfo%vals, numBoussCells,levelBouss,mptr,nx,ny,nvar,naux)
+        endif
             
     
     enddo  nng_loop
@@ -102,7 +109,38 @@ subroutine prepBuildSparseMatrixSGNcrs(soln,rhs,nvar,naux,levelBouss,numBoussCel
     ! put last line in CRS row pointers to signify end
     minfo%rowPtr(2*numBoussCells) = minfo%rowPtr(2*numBoussCells-1)+12
 
+    if (compressPar) then
+       ! count the filled slots of each row into rowPtr(r+1)
+!$OMP PARALLEL DO PRIVATE(r,s) SHARED(minfo,numBoussCells) DEFAULT(none)
+       do r = 0, 2*numBoussCells-1
+          minfo%rowPtr(r+1) = 0
+          do s = 12*r, 12*r+11
+             if (minfo%cols24(s) .ne. -1) minfo%rowPtr(r+1) = minfo%rowPtr(r+1) + 1
+          end do
+       end do
+!$OMP END PARALLEL DO
+       ! running sum gives the row starts
+       minfo%rowPtr(0) = 0
+       do r = 1, 2*numBoussCells
+          minfo%rowPtr(r) = minfo%rowPtr(r-1) + minfo%rowPtr(r)
+       end do
+       numColsTot = minfo%rowPtr(2*numBoussCells)
+       ! copy the filled slots of each row, in order
+!$OMP PARALLEL DO PRIVATE(r,s,d) SHARED(minfo,numBoussCells) DEFAULT(none)
+       do r = 0, 2*numBoussCells-1
+          d = minfo%rowPtr(r)
+          do s = 12*r, 12*r+11
+             if (minfo%cols24(s) .ne. -1) then
+                minfo%cols(d) = minfo%cols24(s)
+                minfo%vals(d) = minfo%vals24(s)
+                d = d + 1
+             endif
+          end do
+       end do
+!$OMP END PARALLEL DO
+    else
     call compressOut(minfo%vals,minfo%rowPtr,minfo%cols,numBoussCells,numColsTot)
+    endif
     minfo%numColsTot = numColsTot
     minfo%rowPtr(2*numBoussCells) = numColsTot
 

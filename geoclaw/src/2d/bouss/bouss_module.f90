@@ -51,6 +51,9 @@ module bouss_module
        ! for CRS format
        integer, allocatable, dimension(:) :: rowPtr, cols
        real(kind=8), allocatable, dimension(:) :: vals 
+       ! 24-slot build arrays, compacted in parallel into cols, vals (switch m2)
+       integer, allocatable, dimension(:) :: cols24
+       real(kind=8), allocatable, dimension(:) :: vals24
 
        ! intfCountc are the # equations (cells)  added for you as a coarse grid
        ! these are the equations under a fine grid on the first interior cells
@@ -68,6 +71,7 @@ module bouss_module
     integer :: isolver
     integer :: ibouss
     logical :: zeroInBuild
+    logical :: compressPar
 
     type (matrix_levInfo), target :: matrix_info_allLevs(maxlv)
 
@@ -171,6 +175,10 @@ contains
     call get_environment_variable('GEOCLAW_ZERO_IN_BUILD', envval)
     zeroInBuild = (trim(envval) == '1')
     if (zeroInBuild) write(*,*) 'GEOCLAW_ZERO_IN_BUILD=1: matrix slots cleared in the build'
+    ! switch m2: build into 24-slot arrays, compact them in parallel
+    call get_environment_variable('GEOCLAW_COMPRESS_PAR', envval)
+    compressPar = (trim(envval) == '1')
+    if (compressPar) write(*,*) 'GEOCLAW_COMPRESS_PAR=1: matrix compacted in parallel'
 
     ! if crs is false this will force SGN to use triplet COO form
     ! crs = .false.  
