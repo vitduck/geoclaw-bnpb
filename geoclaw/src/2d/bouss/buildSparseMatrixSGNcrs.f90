@@ -264,6 +264,10 @@ subroutine buildSparseMatrixSGNcrs(q,qold,aux,soln,rhs,rowPtr,cols,vals,   &
                 rowPtr(2*(k_ij-1)) = 12*2*(k_ij-1)        ! start of u_ij eq
                 rowPtr(2*k_ij-1) = rowPtr(2*(k_ij-1))+12  ! start of v_ij eq
                 colPtr = rowPtr(2*(k_ij-1))
+                if (zeroInBuild) then
+                    cols(colPtr:colPtr+23) = -1
+                    vals(colPtr:colPtr+23) = 0.d0
+                endif
 
                 ! initialize all cols for these equations to start, even if it's col*unknown = 0
                 

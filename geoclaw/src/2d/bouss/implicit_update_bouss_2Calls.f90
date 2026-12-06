@@ -103,8 +103,10 @@ subroutine implicit_update(nvar,naux,levelBouss,numBoussCells,doUpdate,time)
       if (.not. crs) then ! COO triplet format
         call prepBuildSparseMatrixSGNcoo(soln,rhs,nvar,naux,levelBouss,numBoussCells)
       else ! CRS format
-         minfo%vals = 0
-         minfo%cols = -1  ! to recognize if not overwritten with real col indices
+         if (.not. zeroInBuild) then
+            minfo%vals = 0
+            minfo%cols = -1  ! to recognize if not overwritten with real col indices
+         endif
         call prepBuildSparseMatrixSGNcrs(soln,rhs,nvar,naux,levelBouss,numBoussCells)
       endif
     endif

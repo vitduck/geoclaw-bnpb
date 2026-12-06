@@ -67,6 +67,7 @@ module bouss_module
     integer :: minLevelBouss, maxLevelBouss
     integer :: isolver
     integer :: ibouss
+    logical :: zeroInBuild
 
     type (matrix_levInfo), target :: matrix_info_allLevs(maxlv)
 
@@ -112,6 +113,7 @@ contains
     integer iunit,i
     character(len=25) fname
     real(kind=8) :: eps
+    character(len=8) :: envval
 
 #ifdef WHERE_AM_I
     write(*,*) 'starting set_bouss'
@@ -165,6 +167,11 @@ contains
         ! using compressed row storage (CRS, also known as CSR or Yale) format:
         crs = .true.
     endif
+    ! switch m1: clear each cell's CRS slots inside the parallel build
+    call get_environment_variable('GEOCLAW_ZERO_IN_BUILD', envval)
+    zeroInBuild = (trim(envval) == '1')
+    if (zeroInBuild) write(*,*) 'GEOCLAW_ZERO_IN_BUILD=1: matrix slots cleared in the build'
+
     ! if crs is false this will force SGN to use triplet COO form
     ! crs = .false.  
 
