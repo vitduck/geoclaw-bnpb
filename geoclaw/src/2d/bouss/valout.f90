@@ -17,6 +17,7 @@ subroutine valout(level_begin, level_end, time, num_eqn, num_aux)
     use storm_module, only: storm_specification_type, output_storm_location
     use storm_module, only: output_storm_location
     use storm_module, only: landfall, display_landfall_time
+    use bouss_module, only: parOutput
 
 #ifdef HDF5
     use hdf5
@@ -42,6 +43,15 @@ subroutine valout(level_begin, level_end, time, num_eqn, num_aux)
     real(kind=8), allocatable :: qeta(:)
     real(kind=4), allocatable :: qeta4(:), aux4(:)
     integer :: lenaux4
+
+    ! parallel text output: one buffer per patch of a level
+    type textbuf
+        character(len=:), allocatable :: s
+        integer :: n
+    end type textbuf
+    type(textbuf), allocatable :: bufs(:)
+    integer, allocatable :: gp(:)
+    integer :: k, num_lev
 
 #ifdef HDF5
     ! HDF writing
@@ -121,6 +131,39 @@ subroutine valout(level_begin, level_end, time, num_eqn, num_aux)
     ! ==========================================================================
     ! Write out fort.q file (and fort.bXXXX and clawxxxx.h5 files if necessary)
     ! Here we let fort.q be out_unit and the the other two be out_unit + 1
+    if (parOutput .and. output_format == 1) then
+    ! format each patch of a level into its own buffer, write them in patch order
+    open(unit=out_unit, file=file_name(1), status='replace',               &
+         access='stream', form='unformatted')
+    num_grids = 0
+    do level = level_begin, level_end
+        num_lev = 0
+        grid_ptr = lstart(level)
+        do while (grid_ptr /= 0)
+            num_lev = num_lev + 1
+            grid_ptr = node(levelptr, grid_ptr)
+        end do
+        allocate(gp(num_lev), bufs(num_lev))
+        k = 0
+        grid_ptr = lstart(level)
+        do while (grid_ptr /= 0)
+            k = k + 1
+            gp(k) = grid_ptr
+            grid_ptr = node(levelptr, grid_ptr)
+        end do
+!$OMP PARALLEL DO SCHEDULE(DYNAMIC) PRIVATE(k) SHARED(num_lev,gp,bufs,level) DEFAULT(none)
+        do k = 1, num_lev
+            call fmtPatch(gp(k), level, bufs(k)%s, bufs(k)%n)
+        end do
+!$OMP END PARALLEL DO
+        do k = 1, num_lev
+            write(out_unit) bufs(k)%s(1:bufs(k)%n)
+        end do
+        num_grids = num_grids + num_lev
+        deallocate(gp, bufs)
+    end do
+    close(out_unit)
+    else
     open(unit=out_unit, file=file_name(1), status='unknown', form='formatted')
     if (output_format == 2 .or. output_format == 3) then
         open(unit=binary_unit, file=file_name(4), status="unknown",    &
@@ -281,6 +324,7 @@ subroutine valout(level_begin, level_end, time, num_eqn, num_aux)
     else if (output_format == 4) then
         call h5gclose_f(q_group, hdf_error)
 #endif
+    end if
     end if
 
     ! ==========================================================================
@@ -481,6 +525,66 @@ subroutine valout(level_begin, level_end, time, num_eqn, num_aux)
     
 
 contains
+
+    ! Format one patch as valout's ascii output: header, rounding, one line per cell
+    subroutine fmtPatch(gptr, lev, s, n)
+        implicit none
+        integer, intent(in) :: gptr, lev
+        character(len=:), allocatable, intent(out) :: s
+        integer, intent(out) :: n
+        integer :: nx, ny, mxg, q0, a0, ii, jj, mm, iq, llen, kk, lh
+        real(kind=8) :: ph, phu, phv, peta
+        character(len=64) :: hdr(9)
+
+        nx = node(ndihi, gptr) - node(ndilo, gptr) + 1
+        ny = node(ndjhi, gptr) - node(ndjlo, gptr) + 1
+        mxg = nx + 2 * num_ghost
+        q0 = node(store1, gptr)
+        a0 = node(storeaux, gptr)
+        if (num_eqn == 5) then
+            llen = 6 * 26
+        else
+            llen = 4 * 26
+        endif
+        allocate(character(len=9*65 + ny*(nx*(llen+1) + 3)) :: s)
+
+        hdr = ' '
+        write(hdr, header_format) gptr, lev, nx, ny,                        &
+                                  rnode(cornxlo, gptr), rnode(cornylo, gptr), &
+                                  hxposs(lev), hyposs(lev)
+        n = 0
+        do kk = 1, 9
+            lh = len_trim(hdr(kk))
+            s(n+1:n+lh+1) = hdr(kk)(1:lh) // char(10)
+            n = n + lh + 1
+        end do
+
+        do jj = num_ghost + 1, ny + num_ghost
+            do ii = num_ghost + 1, nx + num_ghost
+                iq = q0 + num_eqn * ((jj - 1) * mxg + ii - 1)
+                do mm = 0, num_eqn - 1
+                    if (abs(alloc(iq + mm)) < 1d-90) alloc(iq + mm) = 0.d0
+                end do
+                ph = alloc(iq)
+                phu = alloc(iq + 1)
+                phv = alloc(iq + 2)
+                peta = ph + alloc(a0 + num_aux * (ii - 1) + num_aux * mxg * (jj - 1))
+                if (abs(peta) < 1d-99) then
+                    peta = 0.d0
+                end if
+                if (num_eqn == 5) then
+                    write(s(n+1:n+llen), "(50e26.16)") ph, phu, phv,          &
+                                         alloc(iq + 3), alloc(iq + 4), peta
+                else
+                    write(s(n+1:n+llen), "(50e26.16)") ph, phu, phv, peta
+                endif
+                s(n+llen+1:n+llen+1) = char(10)
+                n = n + llen + 1
+            end do
+            s(n+1:n+3) = '  ' // char(10)
+            n = n + 3
+        end do
+    end subroutine fmtPatch
 
     ! Index into q array
     pure integer function iadd(m, i, j)

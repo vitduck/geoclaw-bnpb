@@ -72,6 +72,7 @@ module bouss_module
     integer :: ibouss
     logical :: zeroInBuild
     logical :: compressPar
+    logical :: parOutput
 
     type (matrix_levInfo), target :: matrix_info_allLevs(maxlv)
 
@@ -179,6 +180,10 @@ contains
     call get_environment_variable('GEOCLAW_COMPRESS_PAR', envval)
     compressPar = (trim(envval) == '1')
     if (compressPar) write(*,*) 'GEOCLAW_COMPRESS_PAR=1: matrix compacted in parallel'
+    ! switch m3: format the fort.q text output in parallel, one patch per thread
+    call get_environment_variable('GEOCLAW_PAR_OUTPUT', envval)
+    parOutput = (trim(envval) == '1')
+    if (parOutput) write(*,*) 'GEOCLAW_PAR_OUTPUT=1: output formatted in parallel'
 
     ! if crs is false this will force SGN to use triplet COO form
     ! crs = .false.  
