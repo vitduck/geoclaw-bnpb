@@ -51,7 +51,7 @@ module bouss_module
        ! for CRS format
        integer, allocatable, dimension(:) :: rowPtr, cols
        real(kind=8), allocatable, dimension(:) :: vals 
-       ! 24-slot build arrays, compacted in parallel into cols, vals (switch m2)
+       ! 24-slot build arrays, compacted in parallel into cols, vals (m2)
        integer, allocatable, dimension(:) :: cols24
        real(kind=8), allocatable, dimension(:) :: vals24
 
@@ -70,9 +70,6 @@ module bouss_module
     integer :: minLevelBouss, maxLevelBouss
     integer :: isolver
     integer :: ibouss
-    logical :: zeroInBuild
-    logical :: compressPar
-    logical :: parOutput
 
     type (matrix_levInfo), target :: matrix_info_allLevs(maxlv)
 
@@ -118,7 +115,6 @@ contains
     integer iunit,i
     character(len=25) fname
     real(kind=8) :: eps
-    character(len=8) :: envval
 
 #ifdef WHERE_AM_I
     write(*,*) 'starting set_bouss'
@@ -172,19 +168,6 @@ contains
         ! using compressed row storage (CRS, also known as CSR or Yale) format:
         crs = .true.
     endif
-    ! switch m1: clear each cell's CRS slots inside the parallel build
-    call get_environment_variable('GEOCLAW_ZERO_IN_BUILD', envval)
-    zeroInBuild = (trim(envval) == '1')
-    if (zeroInBuild) write(*,*) 'GEOCLAW_ZERO_IN_BUILD=1: matrix slots cleared in the build'
-    ! switch m2: build into 24-slot arrays, compact them in parallel
-    call get_environment_variable('GEOCLAW_COMPRESS_PAR', envval)
-    compressPar = (trim(envval) == '1')
-    if (compressPar) write(*,*) 'GEOCLAW_COMPRESS_PAR=1: matrix compacted in parallel'
-    ! switch m3: format the fort.q text output in parallel, one patch per thread
-    call get_environment_variable('GEOCLAW_PAR_OUTPUT', envval)
-    parOutput = (trim(envval) == '1')
-    if (parOutput) write(*,*) 'GEOCLAW_PAR_OUTPUT=1: output formatted in parallel'
-
     ! if crs is false this will force SGN to use triplet COO form
     ! crs = .false.  
 

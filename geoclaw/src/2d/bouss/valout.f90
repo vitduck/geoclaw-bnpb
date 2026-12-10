@@ -17,7 +17,6 @@ subroutine valout(level_begin, level_end, time, num_eqn, num_aux)
     use storm_module, only: storm_specification_type, output_storm_location
     use storm_module, only: output_storm_location
     use storm_module, only: landfall, display_landfall_time
-    use bouss_module, only: parOutput
 
 #ifdef HDF5
     use hdf5
@@ -131,7 +130,8 @@ subroutine valout(level_begin, level_end, time, num_eqn, num_aux)
     ! ==========================================================================
     ! Write out fort.q file (and fort.bXXXX and clawxxxx.h5 files if necessary)
     ! Here we let fort.q be out_unit and the the other two be out_unit + 1
-    if (parOutput .and. output_format == 1) then
+    ! m3: ascii output formatted per patch in parallel
+    if (output_format == 1) then
     ! format each patch of a level into its own buffer, write them in patch order
     open(unit=out_unit, file=file_name(1), status='replace',               &
          access='stream', form='unformatted')

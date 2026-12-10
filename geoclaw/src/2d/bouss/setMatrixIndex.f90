@@ -94,10 +94,8 @@
             allocate(minfo%cols(0:max_matrix_nelt),        &
                      minfo%vals(0:max_matrix_nelt),        &
                      minfo%rowPtr(0:2*minfo%numBoussCells))
-            if (compressPar) then
-              allocate(minfo%cols24(0:max_matrix_nelt),    &
-                       minfo%vals24(0:max_matrix_nelt))
-            endif
+            allocate(minfo%cols24(0:max_matrix_nelt),      &
+                     minfo%vals24(0:max_matrix_nelt))
           endif
       endif
 
