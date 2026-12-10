@@ -68,10 +68,10 @@ output          18 frames + initial frame = 19
 
 ### Input files
 
-Python environment with NumPy:
+Python environment with NumPy and Matplotlib:
 
 ```
-conda create -n geoclaw python numpy -y
+conda create -n geoclaw python numpy matplotlib -y
 conda activate geoclaw
 ```
 
@@ -90,10 +90,10 @@ cd geoclaw_chile2010_sgn_linux_benchmark
 source env/setenv_sgn_linux.sh
 ```
 
-Input files of one case:
+Input files of all cases:
 
 ```
-./prepare_inputs.sh original
+./prepare_inputs.sh
 ```
 
 ## Run
@@ -126,11 +126,26 @@ Start with `original`, then `r20`. `r60` and `r120` are much more expensive; run
 
 Rank 0 runs GeoClaw with `OMP_NUM_THREADS` threads; the other ranks only take part in the PETSc solve.
 
-Multi-node, Open MPI, 4 nodes × 8 ranks:
+Multi-node, oneAPI (Intel MPI), 4 nodes × 8 ranks:
 
 ```
 export BOUSS_MPI_PROCS=32
-export MPIEXEC_EXTRA_ARGS="--hostfile /path/to/hostfile"
+export MPIEXEC_EXTRA_ARGS="-f /path/to/hostfile -ppn 8"
+./run_case.sh r20
+```
+
+```
+node01
+node02
+node03
+node04
+```
+
+Multi-node, Open MPI (AOCC), 4 nodes × 8 ranks:
+
+```
+export BOUSS_MPI_PROCS=32
+export MPIEXEC_EXTRA_ARGS="--hostfile /path/to/hostfile -x PETSC_OPTIONS -x OMP_NUM_THREADS"
 ./run_case.sh r20
 ```
 
@@ -142,6 +157,8 @@ node04 slots=8
 ```
 
 ## Placement on a NUMA node
+
+Single-node runs only: the placement and the `bind.sh` wrapper below were optimized and tested on one node; multi-node runs keep the binding of the MPI library.
 
 Each time step alternates two kinds of work. Rank 0 advances the grids (stepgrid), builds the matrix and writes the output with its OpenMP threads, while the other ranks wait in MPI; then all ranks solve the linear system in PETSc (`-mpi_linear_solver_server` in `env/petscMPIoptions`), and rank 0 waits.
 
@@ -161,7 +178,7 @@ With 8 ranks × 8 threads, each rank gets a block of 8 cores. Rank 0 runs 8 thre
 
 ### Optimized allocation
 
-A small wrapper pins each rank before it starts `xgeoclaw`; it works with Intel MPI, MPICH and Open MPI on one node:
+A small wrapper pins each rank before it starts `xgeoclaw`; it works with Intel MPI, MPICH and Open MPI, on a single node only:
 
 ![Optimized allocation: rank 0 x 16 threads in domain 0, 8 solver ranks in each other domain](figures/allocation_optimized.svg)
 
@@ -171,7 +188,7 @@ Save as `bind.sh` in the bundle directory:
 
 ```
 #!/bin/bash
-# bind one mpi rank to its cores, then run the program; any mpi, one node
+# bind one mpi rank to its cores, then run the program; any mpi, single node only
 # usage: mpiexec -n <np> bind.sh <program> [args]
 # needs R0_CORES SRV_CORES (cpu lists such as 0-14 or 15-19,30-34) and OMP_NUM_THREADS for rank 0
 
@@ -215,21 +232,21 @@ exec taskset -c $CORES "$@"
 chmod +x bind.sh
 ```
 
-Example: four NUMA domains × 15 cores, the test system (check with `lscpu` or `numactl -H`):
+Example: four NUMA domains × 16 cores (check with `lscpu` or `numactl -H`):
 
 ```
-NUMA node0 CPU(s):   0-14
-NUMA node1 CPU(s):   15-29
-NUMA node2 CPU(s):   30-44
-NUMA node3 CPU(s):   45-59
+NUMA node0 CPU(s):   0-15
+NUMA node1 CPU(s):   16-31
+NUMA node2 CPU(s):   32-47
+NUMA node3 CPU(s):   48-63
 ```
 
-Rank 0 with 15 threads in domain 0, 8 solver ranks in each of domains 1–3, 25 ranks in all:
+Rank 0 with 16 threads in domain 0, 8 solver ranks in each of domains 1–3, 25 ranks in all:
 
 ```
-export R0_CORES=0-14
-export SRV_CORES=15-22,30-37,45-52
-export OMP_NUM_THREADS=15
+export R0_CORES=0-15
+export SRV_CORES=16-23,32-39,48-55
+export OMP_NUM_THREADS=16
 export OMP_PROC_BIND=close
 export OMP_PLACES=cores
 export I_MPI_PIN=off
@@ -246,7 +263,7 @@ mpiexec -n 25 ../../bind.sh ../../bin/xgeoclaw > run.log 2>&1
 echo $? > run.rc
 ```
 
-`run.log` starts with one `bind.sh:` line per rank with its cores. This was the fastest layout for `r20` on the test system: the solve gained little beyond 8 solver ranks per domain, and 15 rank-0 threads in domain 0 beat placing solver ranks there. On another node, a short scan of the solver ranks per domain is worth the time.
+`run.log` starts with one `bind.sh:` line per rank with its cores. The same layout was the fastest for `r20` on the test system (4 domains × 15 cores, rank 0 with 15 threads): the solve gained little beyond 8 solver ranks per domain, and rank-0 threads in domain 0 beat placing solver ranks there. On another node, a short scan of the solver ranks per domain is worth the time.
 
 ## Output
 
@@ -261,17 +278,19 @@ echo $? > run.rc
 | `fort.q0000` … `fort.q0018` | solution of each frame, every grid patch (ASCII) |
 | `gauge32412.txt` | time series at the DART buoy |
 | `timing.txt`, `timing.csv` | wall and CPU time per part and per frame |
+| `fort.amr`, `fort.geo`, `fort.parameters` | AMR log and run parameters |
+| `fort.nplot` | number of the last frame |
 | `fort.chk*`, `fort.tck*` | checkpoints |
 
 Size: `original` 93 MB, `r20` 1.0 GB.
 
 ## Plots
 
-Matplotlib, in the environment of the inputs:
+From the bundle, in the environment of the inputs:
 
 ```
 conda activate geoclaw
-conda install matplotlib -y
+source env/setenv_sgn_linux.sh
 ```
 
 Patch the gauge column in `setplot.py`:
@@ -320,14 +339,12 @@ head -1 fort.t0018
 grep -iwE "nan|inf|diverg|zero pivot|too many dt" run.log
 ```
 
-Reference output of `original`, one rank × 15 threads, delivered separately as `geoclaw_chile2010_original_reference.tar.gz`; unpacked, from the bundle:
+Reference output of `original`, one rank × 15 threads, without checkpoints, delivered separately as `geoclaw_chile2010_original_reference.tar.gz`; unpacked, from the bundle, `fort.t*` match exactly:
 
 ```
 tar -xzf geoclaw_chile2010_original_reference.tar.gz
 diff original/fort.t0018 cases/original/fort.t0018
 ```
-
-`fort.t*` match exactly; `fort.q*` and `gauge32412.txt` match within round-off.
 
 ## Run record
 
