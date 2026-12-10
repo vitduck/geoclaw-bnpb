@@ -149,7 +149,23 @@ Each time step alternates two kinds of work. Rank 0 advances the grids (stepgrid
 
 Both parts are limited by memory bandwidth, and a waiting solver rank still busy-polls its core. They run best in separate NUMA domains: rank 0 and its threads alone in one domain, one solver rank per core in the others.
 
-`run_case.sh` starts every rank with the same `OMP_NUM_THREADS` and no core list. Placement needs a small wrapper that pins each rank before it starts `xgeoclaw`; it works with Intel MPI, MPICH and Open MPI on one node.
+Example: a node with 4 NUMA domains × 16 cores.
+
+### Default allocation
+
+`run_case.sh` starts every rank with the same `OMP_NUM_THREADS` and no core list; the MPI library splits the node evenly among the ranks:
+
+![Default allocation: 8 ranks, OMP_NUM_THREADS=8, 8 cores per rank](figures/allocation_default.svg)
+
+With 8 ranks × 8 threads, each rank gets a block of 8 cores. Rank 0 runs 8 threads, but each solver rank is single-threaded and leaves 7 of its 8 cores idle: the node holds only 7 solver ranks. More solver ranks would shrink every block, rank 0's included.
+
+### Optimized allocation
+
+A small wrapper pins each rank before it starts `xgeoclaw`; it works with Intel MPI, MPICH and Open MPI on one node:
+
+![Optimized allocation: rank 0 x 16 threads in domain 0, 8 solver ranks in each other domain](figures/allocation_optimized.svg)
+
+Rank 0 gets a whole domain, so `OMP_NUM_THREADS` can rise to 16, one thread per core. The solver ranks take one core each, so 24 solver ranks fit in the other three domains instead of 7.
 
 Save as `bind.sh` in the bundle directory:
 

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1106" height="150" viewBox="0 0 1106 150" role="img">
+<title>Optimized: bind.sh, rank 0 + 24 solver ranks (8 per domain), OMP_NUM_THREADS=16</title>
+<rect width="1106" height="150" rx="10" fill="#ECEFF4"/>
+<text x="20" y="26" font-family="sans-serif" font-size="15" font-weight="600" fill="#2E3440">Optimized: bind.sh, rank 0 + 24 solver ranks (8 per domain), OMP_NUM_THREADS=16</text>
+<text x="148" y="52" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#4C566A">NUMA domain 0</text>
+<text x="418" y="52" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#4C566A">NUMA domain 1</text>
+<text x="688" y="52" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#4C566A">NUMA domain 2</text>
+<text x="958" y="52" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#4C566A">NUMA domain 3</text>
+<rect x="20" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="36" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="52" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="68" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="84" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="100" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="116" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="132" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="148" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="164" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="180" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="196" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="212" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="228" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="244" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="260" y="60" width="16" height="28" fill="#5E81AC" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="290" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="306" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="322" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="338" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="354" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="370" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="386" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="402" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="418" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="434" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="450" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="466" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="482" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="498" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="514" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="530" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="560" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="576" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="592" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="608" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="624" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="640" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="656" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="672" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="688" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="704" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="720" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="736" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="752" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="768" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="784" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="800" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="830" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="846" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="862" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="878" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="894" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="910" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="926" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="942" y="60" width="16" height="28" fill="#BF616A" stroke="#ECEFF4" stroke-width="1"/>
+<rect x="958" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="974" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="990" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="1006" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="1022" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="1038" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="1054" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<rect x="1070" y="60" width="16" height="28" fill="#FFFFFF" stroke="#E5E9F0" stroke-width="1"/>
+<text x="20" y="108" font-family="sans-serif" font-size="12" fill="#4C566A">Rank 0 has domain 0 to itself, 16 threads on 16 cores; 8 solver ranks in each of domains 1–3, one core each.</text>
+<rect x="20" y="122" width="12" height="12" fill="#5E81AC" stroke="#4C566A" stroke-width="0.8"/>
+<text x="37" y="132" font-family="sans-serif" font-size="11" fill="#4C566A">Rank 0 thread (GeoClaw)</text>
+<rect x="201" y="122" width="12" height="12" fill="#BF616A" stroke="#4C566A" stroke-width="0.8"/>
+<text x="218" y="132" font-family="sans-serif" font-size="11" fill="#4C566A">Solver rank</text>
+<rect x="308" y="122" width="12" height="12" fill="#D8DEE9" stroke="#4C566A" stroke-width="0.8"/>
+<text x="325" y="132" font-family="sans-serif" font-size="11" fill="#4C566A">Pinned to a rank, idle</text>
+<rect x="483" y="122" width="12" height="12" fill="#FFFFFF" stroke="#4C566A" stroke-width="0.8"/>
+<text x="500" y="132" font-family="sans-serif" font-size="11" fill="#4C566A">Free</text>
+</svg>
