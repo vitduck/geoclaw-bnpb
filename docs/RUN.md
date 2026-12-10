@@ -162,7 +162,7 @@ Single-node runs only: the placement and the `bind.sh` wrapper below were optimi
 
 Each time step alternates two kinds of work. Rank 0 advances the grids (stepgrid), builds the matrix and writes the output with its OpenMP threads, while the other ranks wait in MPI; then all ranks solve the linear system in PETSc (`-mpi_linear_solver_server` in `env/petscMPIoptions`), and rank 0 waits.
 
-![One time step: rank 0 and the PETSc solver ranks take turns](figures/timestep_sequence.svg)
+<img src="figures/timestep_sequence.svg" width="100%" alt="One time step: rank 0 and the PETSc solver ranks take turns">
 
 Both parts are limited by memory bandwidth, and a waiting solver rank still busy-polls its core. They run best in separate NUMA domains: rank 0 and its threads alone in one domain, one solver rank per core in the others.
 
@@ -325,26 +325,7 @@ python -m clawpack.visclaw.plotclaw . _plots setplot.py
 
 GeoClaw against the DART observation (`gauge32412fig300.png`):
 
-![Sea surface at gauge 32412, GeoClaw against observed](figures/original_gauge32412.png)
-
-## Check
-
-A complete run has `run.rc` 0, 19 frames and `0.32400000E+05` as the time in `fort.t0018`; the last command prints nothing:
-
-```
-cd cases/original
-cat run.rc
-ls fort.q* | wc -l
-head -1 fort.t0018
-grep -iwE "nan|inf|diverg|zero pivot|too many dt" run.log
-```
-
-Reference output of `original`, one rank × 15 threads, without checkpoints, delivered separately as `geoclaw_chile2010_original_reference.tar.gz`; unpacked, from the bundle, `fort.t*` match exactly:
-
-```
-tar -xzf geoclaw_chile2010_original_reference.tar.gz
-diff original/fort.t0018 cases/original/fort.t0018
-```
+<img src="figures/original_gauge32412.png" width="100%" alt="Sea surface at gauge 32412, GeoClaw against observed">
 
 ## Run record
 
