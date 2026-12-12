@@ -160,9 +160,9 @@ node04 slots=8
 
 Single-node runs only: the placement and the `bind.sh` wrapper below were optimized and tested on one node; multi-node runs keep the binding of the MPI library.
 
-Each time step alternates two kinds of work. Rank 0 advances the grids (stepgrid), builds the matrix and writes the output with its OpenMP threads, while the other ranks wait in MPI; then all ranks solve the linear system in PETSc (`-mpi_linear_solver_server` in `env/petscMPIoptions`), and rank 0 waits.
+Each time step alternates two kinds of work. Rank 0 advances the grids (stepgrid), builds the matrix and writes the output with its OpenMP threads, while the other ranks wait in MPI; then all ranks, rank 0 included, solve the SGN linear system in PETSc (`-mpi_linear_solver_server` in `env/petscMPIoptions`), and the other OpenMP threads of rank 0 wait.
 
-<img src="figures/timestep_sequence.svg" width="100%" alt="One time step: rank 0 and the PETSc solver ranks take turns">
+<img src="figures/timestep_sequence.svg" width="100%" alt="One time step: AMR on rank 0, then the PETSc solve on all ranks">
 
 Both parts are limited by memory bandwidth, and a waiting solver rank still busy-polls its core. They run best in separate NUMA domains: rank 0 and its threads alone in one domain, one solver rank per core in the others.
 
